@@ -5,7 +5,7 @@ import TargetSetupStep from '../steps/TargetSetupStep';
 import AutomatedResultsStep from '../steps/AutomatedResultsStep';
 import HybridAnalysisStep from '../steps/HybridAnalysisStep';
 import ManualTestingStep from '../steps/ManualTestingStep';
-import RemediationReportStep from '../steps/RemediationReportStep';
+import ReportExportStep from '../steps/ReportExportStep';
 import DashboardStep from '../steps/DashboardStep';
 import './AuditLayout.css';
 
@@ -16,7 +16,7 @@ export default function AuditLayout() {
     if (state.activeStep === 1) {
       setHybridUnlocked(true);
     }
-    const nextStep = Math.min(state.activeStep + 1, 4);
+    const nextStep = Math.min(state.activeStep + 1, 5);
     dispatch({ type: 'SET_ACTIVE_STEP', payload: nextStep });
   };
 
@@ -30,19 +30,19 @@ export default function AuditLayout() {
         return (
           <HybridAnalysisStep
             scanTarget={state.targets?.[0] || state.results?.[0]?.url || ''}
-            onComplete={(isComplete) => setHybridComplete(isComplete)}
+            onComplete={(isComplete, evals) => setHybridComplete(isComplete, evals)}
             onNavigateNext={handleNavigateNext}
           />
         );
       case 3:
         return (
           <ManualTestingStep
-            onComplete={(isComplete) => setManualComplete(isComplete)}
+            onComplete={(isComplete, evals) => setManualComplete(isComplete, evals)}
             onNavigateNext={handleNavigateNext}
           />
         );
       case 4:
-        return <RemediationReportStep onNavigateNext={handleNavigateNext} />;
+        return <ReportExportStep onNavigateNext={handleNavigateNext} />;
       case 5:
         return <DashboardStep />;
       default:
