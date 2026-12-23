@@ -28,11 +28,15 @@ export function ViolationCard({ violation }) {
   const remediation = violation.remediationSummary || violation.help || 'Review element and apply compliant markup.';
   const nodes = Array.isArray(violation.nodes) ? violation.nodes : [];
 
+  const uniquePages = Array.from(new Set(nodes.map(n => n.pageUrl || violation.targetUrl || 'Unknown')));
+  
   const primaryNode = nodes[0] || null;
   const extraNodes = nodes.slice(1);
 
   const primaryHtml = formatHtml(primaryNode?.originalHtml || primaryNode?.html);
   const primarySelector = primaryNode?.selector || (Array.isArray(primaryNode?.target) ? primaryNode.target.join(' ') : primaryNode?.target);
+  const primaryPage = primaryNode?.pageUrl || violation.targetUrl || 'Unknown Target';
+  
   const compliantExample = formatHtml(
     violation.compliantCodeExample ||
     primaryNode?.fixedSnippet ||
@@ -67,14 +71,9 @@ export function ViolationCard({ violation }) {
           </code>
         </div>
         <div className="violation-card__meta">
-          {violation.targetUrl && (
-            <span
-              className="violation-card__target-url"
-              title={violation.targetUrl}
-            >
-              {violation.targetUrl}
-            </span>
-          )}
+          <span className="violation-card__target-url" title={uniquePages.join(', ')}>
+            {uniquePages.length > 1 ? `${uniquePages.length} pages` : uniquePages[0]}
+          </span>
           {nodes.length > 0 && (
             <span>
               {nodes.length} affected {nodes.length === 1 ? 'element' : 'elements'}
@@ -102,10 +101,11 @@ export function ViolationCard({ violation }) {
           <div>
             <div className="violation-card__code-header">
               <h4 className="violation-card__code-title-before">Before (Current Code)</h4>
-              {primarySelector && (
-                <code className="violation-card__selector">{primarySelector}</code>
-              )}
             </div>
+            <div className="violation-card__extra-selector">Page: <code>{primaryPage}</code></div>
+            {primarySelector && (
+              <div className="violation-card__extra-selector">Selector: <code>{primarySelector}</code></div>
+            )}
             <pre className="violation-card__pre-before">
               <code>{primaryHtml || '<!-- Node snippet unavailable -->'}</code>
             </pre>
@@ -144,8 +144,10 @@ export function ViolationCard({ violation }) {
             <div className="violation-card__extra-container">
               {extraNodes.map((node, idx) => {
                 const selector = node.selector || (Array.isArray(node.target) ? node.target.join(' ') : node.target);
+                const page = node.pageUrl || violation.targetUrl || 'Unknown Target';
                 return (
                   <div key={idx}>
+                    <div className="violation-card__extra-selector">Page: <code>{page}</code></div>
                     {selector && (
                       <div className="violation-card__extra-selector">
                         Selector: <code>{selector}</code>
