@@ -52,24 +52,33 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
   }, [evaluations]);
 
   const handleStatusChange = (id, status) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [id]: { ...prev[id], status }
-    }));
+    setEvaluations(prev => {
+      const updated = {
+        ...prev,
+        [id]: { ...prev[id], status }
+      };
+      return updated;
+    });
   };
 
   const handleNotesChange = (id, notes) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [id]: { ...prev[id], notes }
-    }));
+    setEvaluations(prev => {
+      const updated = {
+        ...prev,
+        [id]: { ...prev[id], notes }
+      };
+      return updated;
+    });
   };
 
   const handleTargetUrlChange = (id, targetUrl) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [id]: { ...prev[id], targetUrl }
-    }));
+    setEvaluations(prev => {
+      const updated = {
+        ...prev,
+        [id]: { ...prev[id], targetUrl }
+      };
+      return updated;
+    });
   };
 
   const allEvaluated = HYBRID_CRITERIA.every(c => {
@@ -79,9 +88,9 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
 
   useEffect(() => {
     if (onComplete) {
-      onComplete(allEvaluated);
+      onComplete(allEvaluated, evaluations);
     }
-  }, [allEvaluated, onComplete]);
+  }, [allEvaluated, evaluations, onComplete]);
 
   return (
     <div className="card hybrid-container">
@@ -154,11 +163,11 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
         <div>
           {allEvaluated ? (
             <span className="hybrid-footer-status-pass">
-              ✓ All hybrid heuristic items evaluated. Ready to proceed to manual testing.
+              All hybrid heuristic items evaluated. Ready to proceed to manual testing.
             </span>
           ) : (
             <span className="hybrid-footer-status-warn">
-              ⚠ Please assign a status to all hybrid criteria items to enable progression.
+              Please assign a status to all hybrid criteria items to enable progression.
             </span>
           )}
         </div>

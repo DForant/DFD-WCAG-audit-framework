@@ -52,24 +52,33 @@ export default function ManualTestingStep({ onComplete, onNavigateNext }) {
   }, [evaluations]);
 
   const handleStatusChange = (id, status) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [id]: { ...prev[id], status }
-    }));
+    setEvaluations(prev => {
+      const updated = {
+        ...prev,
+        [id]: { ...prev[id], status }
+      };
+      return updated;
+    });
   };
 
   const handleNotesChange = (id, notes) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [id]: { ...prev[id], notes }
-    }));
+    setEvaluations(prev => {
+      const updated = {
+        ...prev,
+        [id]: { ...prev[id], notes }
+      };
+      return updated;
+    });
   };
 
   const handleTargetUrlChange = (id, targetUrl) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [id]: { ...prev[id], targetUrl }
-    }));
+    setEvaluations(prev => {
+      const updated = {
+        ...prev,
+        [id]: { ...prev[id], targetUrl }
+      };
+      return updated;
+    });
   };
 
   const allEvaluated = MANUAL_CRITERIA.every(c => {
@@ -79,9 +88,9 @@ export default function ManualTestingStep({ onComplete, onNavigateNext }) {
 
   useEffect(() => {
     if (onComplete) {
-      onComplete(allEvaluated);
+      onComplete(allEvaluated, evaluations);
     }
-  }, [allEvaluated, onComplete]);
+  }, [allEvaluated, evaluations, onComplete]);
 
   return (
     <div className="card manual-testing-container">
