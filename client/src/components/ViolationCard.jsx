@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { formatFailureSummary } from '../utils/formatFailureSummary.js';
 import './ViolationCard.css';
 
@@ -18,6 +18,7 @@ function formatHtml(snippet) {
 export function ViolationCard({ violation }) {
   const [copied, setCopied] = useState(false);
   const [showAllNodes, setShowAllNodes] = useState(false);
+  const extraPanelId = useId();
 
   const ruleId = violation.id || violation.ruleId || 'unknown-rule';
   const severity = (violation.impact || violation.severity || 'moderate').toLowerCase();
@@ -97,21 +98,21 @@ export function ViolationCard({ violation }) {
       </div>
 
       {primaryNode && (
-        <div className="violation-card__code-grid">
-          <div>
+        <div className="violation-card__stack">
+          <div className="violation-card__code-section">
             <div className="violation-card__code-header">
               <h4 className="violation-card__code-title-before">Before (Current Code)</h4>
             </div>
-            <div className="violation-card__extra-selector">Page: <code>{primaryPage}</code></div>
+            <div className="violation-card__selector">Page: <code>{primaryPage}</code></div>
             {primarySelector && (
-              <div className="violation-card__extra-selector">Selector: <code>{primarySelector}</code></div>
+              <div className="violation-card__selector">Selector: <code>{primarySelector}</code></div>
             )}
             <pre className="violation-card__pre-before">
               <code>{primaryHtml || '<!-- Node snippet unavailable -->'}</code>
             </pre>
           </div>
 
-          <div>
+          <div className="violation-card__code-section">
             <div className="violation-card__code-header">
               <h4 className="violation-card__code-title-after">After (Compliant Fix)</h4>
               <button
@@ -135,24 +136,28 @@ export function ViolationCard({ violation }) {
           <button
             type="button"
             onClick={() => setShowAllNodes((prev) => !prev)}
+            aria-expanded={showAllNodes}
+            aria-controls={extraPanelId}
             className="violation-card__extra-toggle"
           >
-            {showAllNodes ? 'Hide additional affected elements' : `Show ${extraNodes.length} more affected ${extraNodes.length === 1 ? 'element' : 'elements'}`}
+            {showAllNodes
+              ? `Hide additional affected elements (${extraNodes.length})`
+              : `Show ${extraNodes.length} more affected ${extraNodes.length === 1 ? 'element' : 'elements'}`}
           </button>
 
           {showAllNodes && (
-            <div className="violation-card__extra-container">
+            <div id={extraPanelId} className="violation-card__extra-container">
               {extraNodes.map((node, idx) => {
                 const selector = node.selector || (Array.isArray(node.target) ? node.target.join(' ') : node.target);
                 const page = node.pageUrl || violation.targetUrl || 'Unknown Target';
                 return (
-                  <div key={idx}>
-                    <div className="violation-card__extra-selector">Page: <code>{page}</code></div>
-                    {selector && (
-                      <div className="violation-card__extra-selector">
-                        Selector: <code>{selector}</code>
-                      </div>
-                    )}
+                  <div key={idx} className="violation-card__extra-item">
+                    <div className="violation-card__extra-meta">
+                      <span>Page: <code>{page}</code></span>
+                      {selector && (
+                        <span>Selector: <code>{selector}</code></span>
+                      )}
+                    </div>
                     <pre className="violation-card__extra-pre">
                       <code>{formatHtml(node.originalHtml || node.html) || '<!-- Node snippet unavailable -->'}</code>
                     </pre>
