@@ -14,6 +14,9 @@ export function TargetSetupStep({ onNavigateNext }) {
     const validation = validateTarget(inputVal, targets);
     if (!validation.valid) {
       setErrorMsg(validation.error);
+      if (validation.error && validation.error.includes('already been added')) {
+        setInputVal('');
+      }
       return;
     }
     addTarget(validation.normalized);
@@ -52,7 +55,7 @@ export function TargetSetupStep({ onNavigateNext }) {
             Add Target
           </button>
         </div>
-        {errorMsg && <div className="target-inline-error">{errorMsg}</div>}
+        {errorMsg && <div role="alert" aria-live="polite" className="target-inline-error">{errorMsg}</div>}
       </form>
 
       <div className="target-list-section">
