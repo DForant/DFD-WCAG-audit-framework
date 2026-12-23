@@ -1,6 +1,7 @@
 {
   "name": "client",
   "private": true,
+  "author": "Dean Forant",
   "version": "0.4.0",
   "type": "module",
   "scripts": {
