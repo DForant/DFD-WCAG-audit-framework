@@ -257,7 +257,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
             onClick={handleProceedToHybrid}
             className="btn-primary"
           >
-            Proceed to Hybrid Analysis &rarr;
+            Proceed to Hybrid Analysis →
           </button>
         </div>
       )}
