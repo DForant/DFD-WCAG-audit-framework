@@ -146,6 +146,7 @@
 .automated-error-notice-title {
   margin: 0 0 0.5rem 0;
   color: #c05621;
+  font-size: 1.1rem;
 }
 
 .automated-error-notice-list {
@@ -156,6 +157,7 @@
 .automated-error-notice-item {
   font-size: var(--font-size-body-sm);
   color: var(--color-text-secondary);
+  margin-bottom: 0.5rem;
 }
 
 .automated-empty-filter-card {
@@ -172,4 +174,31 @@
   margin-top: 2rem;
   display: flex;
   justify-content: flex-end;
+}
+
+.automated-main-card {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.automated-header-title {
+  font-size: var(--font-size-h2);
+  margin-bottom: 0.5rem;
+}
+
+.automated-header-desc {
+  color: var(--color-text-secondary);
+  margin-bottom: 1.5rem;
+  font-size: var(--font-size-body-sm);
+}
+
+.automated-notice-box {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+}
+
+.automated-notice-text {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+  margin: 0 0 1rem 0;
 }

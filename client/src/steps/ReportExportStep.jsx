@@ -113,19 +113,19 @@ export default function ReportExportStep({ onNavigateNext }) {
 
       <div className="report-export-summary-grid">
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#dc2626' }}>{totalCritical}</div>
+          <div className="report-export-summary-val-critical">{totalCritical}</div>
           <div className="report-export-summary-label">Critical</div>
         </div>
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#d97706' }}>{totalSerious}</div>
+          <div className="report-export-summary-val-serious">{totalSerious}</div>
           <div className="report-export-summary-label">Serious</div>
         </div>
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#ca8a04' }}>{totalModerate}</div>
+          <div className="report-export-summary-val-moderate">{totalModerate}</div>
           <div className="report-export-summary-label">Moderate</div>
         </div>
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#2563eb' }}>{totalMinor}</div>
+          <div className="report-export-summary-val-minor">{totalMinor}</div>
           <div className="report-export-summary-label">Minor</div>
         </div>
         <div className="card report-export-summary-card">
@@ -153,13 +153,13 @@ export default function ReportExportStep({ onNavigateNext }) {
       </div>
 
       {pdfSuccess && (
-        <div role="status" aria-live="polite" className="card" style={{ marginBottom: '1.5rem', background: '#f0fdf4', borderColor: '#bbf7d0', color: '#166534' }}>
+        <div role="status" aria-live="polite" className="card report-export-status-banner">
           Branded PDF report generated and downloaded successfully as application/pdf.
         </div>
       )}
 
       {pdfError && (
-        <div role="alert" aria-live="polite" className="card" style={{ marginBottom: '1.5rem', background: '#fef2f2', borderColor: '#fca5a5', color: '#991b1b' }}>
+        <div role="alert" aria-live="polite" className="card report-export-error-banner">
           <strong>PDF Export Error:</strong> {pdfError}
         </div>
       )}
