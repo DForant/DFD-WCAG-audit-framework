@@ -205,7 +205,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
               );
             })}
           </ul>
-          <div style={{ marginTop: '1.5rem' }}>
+          <div className="automated-margin-top-md">
             <button
               onClick={() => setActiveStep(0)}
               className="btn-primary"
