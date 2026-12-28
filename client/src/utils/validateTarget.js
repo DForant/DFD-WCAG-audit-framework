@@ -8,7 +8,7 @@ export function validateTarget(input, existingTargets = []) {
     return { valid: false, error: 'Target input cannot be empty.' };
   }
 
-  if (/\s/.test(trimmed)) {
+  if (/ /.test(trimmed) && !trimmed.startsWith('file://')) {
     return { valid: false, error: 'Please enter a valid URL or local file path.' };
   }
 
@@ -22,14 +22,15 @@ export function validateTarget(input, existingTargets = []) {
     return { valid: false, error: 'Please enter a valid URL or local file path.' };
   }
 
-  // Local file path: Windows drive path, relative/absolute path, or .html/.htm file
+  // Local file path: Windows drive path, relative/absolute path, or .html/.htm file without protocol
   const isLocalPath =
     !isHttp &&
     !isFileUri &&
     (/^[a-zA-Z]:[\\/]/.test(normalized) ||
       /^\.{1,2}[\\/]/.test(normalized) ||
       normalized.startsWith('/') ||
-      ((normalized.includes('/') || normalized.includes('\\')) && /\.html?$/i.test(normalized)));
+      /\.html?$/i.test(normalized) ||
+      ((normalized.includes('/') || normalized.includes('\\')) && !normalized.includes('.')));
 
   let isValid = false;
 
@@ -63,3 +64,5 @@ export function validateTarget(input, existingTargets = []) {
 
   return { valid: true, normalized };
 }
+
+export default { validateTarget };
