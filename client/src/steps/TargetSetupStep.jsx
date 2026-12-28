@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useAudit } from '../context/AuditContext.jsx';
 import { validateTarget } from '../utils/validateTarget.js';
 import './TargetSetupStep.css';
@@ -7,6 +7,8 @@ export function TargetSetupStep({ onNavigateNext }) {
   const { targets, addTarget, removeTarget, startScan, scanStatus } = useAudit();
   const [inputVal, setInputVal] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -23,6 +25,62 @@ export function TargetSetupStep({ onNavigateNext }) {
     setInputVal('');
   };
 
+  const handleFiles = (files) => {
+    setErrorMsg('');
+    let addedCount = 0;
+    for (const file of files) {
+      const fileName = file.name || '';
+      const isHtml = /\.html?$/i.test(fileName) || file.type === 'text/html';
+      if (!isHtml) {
+        setErrorMsg('Only .html and .htm files are supported.');
+        continue;
+      }
+
+      const targetName = fileName || 'uploaded-file.html';
+      const validation = validateTarget(targetName, targets);
+      if (!validation.valid) {
+        setErrorMsg(validation.error);
+        continue;
+      }
+
+      addTarget(validation.normalized);
+      addedCount++;
+    }
+  };
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      handleFiles(e.target.files);
+      e.target.value = '';
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDragEnter = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFiles(e.dataTransfer.files);
+    }
+  };
+
   const handleRunScan = async () => {
     if (targets.length === 0) return;
     await startScan();
@@ -35,7 +93,7 @@ export function TargetSetupStep({ onNavigateNext }) {
     <div className="card target-setup-container">
       <h2 className="target-setup-title">Audit Target Setup</h2>
       <p className="target-setup-desc">
-        Add URLs or local file paths (e.g., tests/unit/index.html) to scan for WCAG and ADA compliance.
+        Add URLs or local file paths (e.g., tests/unit/index.html) or drop HTML files to scan for WCAG and ADA compliance.
       </p>
 
       <form onSubmit={handleAdd} className="target-form">
@@ -55,8 +113,42 @@ export function TargetSetupStep({ onNavigateNext }) {
             Add Target
           </button>
         </div>
-        {errorMsg && <div role="alert" aria-live="polite" className="target-inline-error">{errorMsg}</div>}
       </form>
+
+      <div
+        className={`target-dropzone ${dragActive ? 'drag-active' : ''}`}
+        onDragOver={handleDragOver}
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <p className="target-dropzone-text">
+          Drag and drop .html or .htm files here, or click to browse
+        </p>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".html,.htm,text/html"
+          multiple
+          onChange={handleFileChange}
+          className="target-file-input"
+          id="file-upload-input"
+          aria-label="Upload HTML files"
+        />
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="target-browse-btn"
+        >
+          Browse Files
+        </button>
+      </div>
+
+      {errorMsg && (
+        <div role="alert" aria-live="polite" className="target-inline-error">
+          {errorMsg}
+        </div>
+      )}
 
       <div className="target-list-section">
         <h3 className="target-list-title">Configured Targets ({targets.length})</h3>
