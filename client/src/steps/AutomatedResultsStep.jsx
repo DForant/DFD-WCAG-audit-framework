@@ -118,9 +118,9 @@ export function AutomatedResultsStep({ onNavigateNext }) {
   };
 
   return (
-    <div className="card" style={{ maxWidth: '1000px', margin: '0 auto' }}>
-      <h2 style={{ fontSize: 'var(--font-size-h2)', marginBottom: '0.5rem' }}>Automated Execution & Results</h2>
-      <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--font-size-body-sm)' }}>
+    <div className="card automated-main-card">
+      <h2 className="automated-header-title">Automated Execution & Results</h2>
+      <p className="automated-header-desc">
         Review accessibility violations detected across audited targets categorized by severity and WCAG standards.
       </p>
 
@@ -185,9 +185,9 @@ export function AutomatedResultsStep({ onNavigateNext }) {
           </div>
         </>
       ) : (
-        <div className="card automated-error-notice" style={{ marginBottom: '1.5rem', padding: '1.5rem' }}>
-          <h4 className="automated-error-notice-title" style={{ fontSize: '1.1rem', marginBottom: '0.75rem' }}>Unable to Reach Target URL(s)</h4>
-          <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-body-sm)', margin: '0 0 1rem 0' }}>
+        <div className="card automated-error-notice automated-notice-box">
+          <h4 className="automated-error-notice-title">Unable to Reach Target URL(s)</h4>
+          <p className="automated-notice-text">
             The entered target URL(s) could not be resolved or reached. Please verify that the domain exists, is spelled correctly, and is publicly accessible or running locally.
           </p>
           <ul className="automated-error-notice-list">
@@ -199,7 +199,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
                 cleanError = cleanError.replace(/\(page\.goto:[^)]+\)/g, '').trim();
               }
               return (
-                <li key={i} className="automated-error-notice-item" style={{ marginBottom: '0.5rem' }}>
+                <li key={i} className="automated-error-notice-item">
                   <strong>{errRes.target}:</strong> {cleanError}
                 </li>
               );
