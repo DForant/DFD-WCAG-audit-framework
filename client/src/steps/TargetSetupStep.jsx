@@ -27,7 +27,6 @@ export function TargetSetupStep({ onNavigateNext }) {
 
   const handleFiles = (files) => {
     setErrorMsg('');
-    let addedCount = 0;
     for (const file of files) {
       const fileName = file.name || '';
       const isHtml = /\.html?$/i.test(fileName) || file.type === 'text/html';
@@ -36,15 +35,22 @@ export function TargetSetupStep({ onNavigateNext }) {
         continue;
       }
 
-      const targetName = fileName || 'uploaded-file.html';
-      const validation = validateTarget(targetName, targets);
-      if (!validation.valid) {
-        setErrorMsg(validation.error);
-        continue;
-      }
-
-      addTarget(validation.normalized);
-      addedCount++;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const content = event.target.result;
+        const targetObj = { filename: fileName, content };
+        const targetIdentifier = fileName;
+        const validation = validateTarget(targetIdentifier, targets);
+        if (!validation.valid) {
+          setErrorMsg(validation.error);
+          return;
+        }
+        addTarget(targetObj);
+      };
+      reader.onerror = () => {
+        setErrorMsg(`Failed to read uploaded file: ${fileName}`);
+      };
+      reader.readAsText(file);
     }
   };
 
@@ -156,19 +162,22 @@ export function TargetSetupStep({ onNavigateNext }) {
           <p className="target-empty-text">No targets added yet. Please add at least one target URL or file.</p>
         ) : (
           <ul className="target-list">
-            {targets.map((t, index) => (
-              <li key={index} className="target-list-item">
-                <span className="target-item-text">{t}</span>
-                <button
-                  type="button"
-                  onClick={() => removeTarget(index)}
-                  className="target-remove-btn"
-                  aria-label={`Remove target ${t}`}
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
+            {targets.map((t, index) => {
+              const label = typeof t === 'object' && t !== null ? t.filename : t;
+              return (
+                <li key={index} className="target-list-item">
+                  <span className="target-item-text">{label}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeTarget(index)}
+                    className="target-remove-btn"
+                    aria-label={`Remove target ${label}`}
+                  >
+                    Remove
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

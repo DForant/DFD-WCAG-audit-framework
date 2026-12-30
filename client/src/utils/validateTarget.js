@@ -1,18 +1,36 @@
 export function validateTarget(input, existingTargets = []) {
-  if (!input || typeof input !== 'string') {
+  if (!input || (typeof input !== 'string' && typeof input !== 'object')) {
     return { valid: false, error: 'Target input cannot be empty.' };
   }
 
-  const trimmed = input.trim();
-  if (!trimmed) {
+  let targetIdentifier = '';
+  if (typeof input === 'object' && input !== null) {
+    targetIdentifier = input.filename || '';
+  } else {
+    targetIdentifier = input.trim();
+  }
+
+  if (!targetIdentifier) {
     return { valid: false, error: 'Target input cannot be empty.' };
   }
 
-  if (/ /.test(trimmed) && !trimmed.startsWith('file://')) {
+  const existingIdentifiers = existingTargets.map(t => (
+    typeof t === 'object' && t !== null ? t.filename : t
+  ));
+
+  if (existingIdentifiers.includes(targetIdentifier)) {
+    return { valid: false, error: 'This target has already been added.' };
+  }
+
+  if (typeof input === 'object') {
+    return { valid: true, normalized: input };
+  }
+
+  if (/ /.test(targetIdentifier) && !targetIdentifier.startsWith('file://')) {
     return { valid: false, error: 'Please enter a valid URL or local file path.' };
   }
 
-  let normalized = trimmed;
+  let normalized = targetIdentifier;
 
   const isHttp = /^https?:\/\//i.test(normalized);
   const isFileUri = /^file:\/\//i.test(normalized);
@@ -22,7 +40,6 @@ export function validateTarget(input, existingTargets = []) {
     return { valid: false, error: 'Please enter a valid URL or local file path.' };
   }
 
-  // Local file path: Windows drive path, relative/absolute path, or .html/.htm file without protocol
   const isLocalPath =
     !isHttp &&
     !isFileUri &&
@@ -56,10 +73,6 @@ export function validateTarget(input, existingTargets = []) {
 
   if (!isValid) {
     return { valid: false, error: 'Please enter a valid URL or local file path.' };
-  }
-
-  if (existingTargets.includes(normalized) || existingTargets.includes(trimmed)) {
-    return { valid: false, error: 'This target has already been added.' };
   }
 
   return { valid: true, normalized };
