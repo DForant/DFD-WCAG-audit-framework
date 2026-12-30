@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAudit } from '../context/AuditContext.jsx';
 import ViolationCard from '../components/ViolationCard.jsx';
+import { formatTargetsList } from '../utils/formatTargetLabel.js';
 import './AutomatedResultsStep.css';
 
 export function AutomatedResultsStep({ onNavigateNext }) {
@@ -22,7 +23,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
       <div role="status" aria-live="polite" className="card automated-spinner-container">
         <h3 className="automated-spinner-title">Running Automated Accessibility Audit...</h3>
         <p className="automated-spinner-subtitle">
-          Auditing target(s): {targets.join(', ')}
+          Auditing target(s): {formatTargetsList(targets)}
         </p>
         <div className="spinner automated-spinner" />
       </div>
