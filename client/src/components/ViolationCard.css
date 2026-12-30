@@ -1,9 +1,9 @@
 .violation-card {
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
   border-radius: 8px;
   padding: 16px;
   margin-bottom: 16px;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface-card, #ffffff);
 }
 
 .violation-card__header {
@@ -27,8 +27,8 @@
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
-  background: var(--color-badge-bg, #edf2f7);
-  color: var(--color-badge-fg, #1a202c);
+  background: var(--color-surface-subtle, #edf2f7);
+  color: var(--color-text-primary, #1a202c);
 }
 
 .violation-card__wcag {
@@ -39,9 +39,10 @@
 
 .violation-card__rule-id {
   font-size: 13px;
-  background: var(--color-code-bg, #f7fafc);
+  background: var(--color-surface-subtle, #f7fafc);
   padding: 2px 6px;
   border-radius: 4px;
+  font-family: var(--font-family-code, monospace);
 }
 
 .violation-card__meta {
@@ -50,16 +51,16 @@
   gap: 10px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-text-secondary, #718096);
 }
 
 .violation-card__target-url {
-  background: var(--color-bg-subtle, #f1f5f9);
+  background: var(--color-surface-subtle, #f1f5f9);
   color: var(--color-text-secondary, #334155);
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
   padding: 2px 8px;
   border-radius: 4px;
-  font-family: monospace;
+  font-family: var(--font-family-code, monospace);
   max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -74,7 +75,7 @@
 
 .violation-card__remediation {
   margin-bottom: 14px;
-  background: var(--color-bg-subtle, #f8fafc);
+  background: var(--color-surface-subtle, #f8fafc);
   padding: 12px;
   border-radius: 6px;
 }
@@ -94,14 +95,18 @@
 .violation-card__failure-summary {
   margin: 8px 0 0 0;
   font-size: 13px;
-  color: var(--color-danger, #c53030);
+  color: #c53030;
 }
 
-.violation-card__code-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 12px;
+.violation-card__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   margin-bottom: 12px;
+}
+
+.violation-card__code-section {
+  width: 100%;
 }
 
 .violation-card__code-header {
@@ -114,80 +119,113 @@
 .violation-card__code-title-before {
   margin: 0;
   font-size: 13px;
-  color: var(--color-danger, #c53030);
+  color: #c53030;
 }
 
 .violation-card__code-title-after {
   margin: 0;
   font-size: 13px;
-  color: var(--color-success, #2f855a);
+  color: #2f855a;
 }
 
 .violation-card__selector {
   font-size: 11px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-text-secondary, #718096);
+  margin-bottom: 4px;
+  font-family: var(--font-family-code, monospace);
 }
 
 .violation-card__copy-btn {
-  padding: 2px 8px;
+  padding: 4px 10px;
   font-size: 12px;
   border-radius: 4px;
-  border: 1px solid var(--color-border, #cbd5e0);
-  background: var(--color-button-bg, #ffffff);
+  border: 1px solid var(--color-border-subtle, #cbd5e0);
+  background: var(--color-surface-card, #ffffff);
+  color: var(--color-text-primary, #1a202c);
   cursor: pointer;
+  font-family: var(--font-family-body, sans-serif);
+  transition: background-color 0.2s ease;
+}
+
+.violation-card__copy-btn:hover {
+  background: var(--color-surface-subtle, #edf2f7);
 }
 
 .violation-card__pre-before {
   margin: 0;
   padding: 10px;
-  background: var(--color-code-block-bg, #1a202c);
+  background: var(--dfd-primitive-graphite-4, #121419);
   color: #feb2b2;
   border-radius: 6px;
   overflow-x: auto;
   font-size: 12.5px;
   line-height: 1.5;
+  font-family: var(--font-family-code, monospace);
 }
 
 .violation-card__pre-after {
   margin: 0;
   padding: 10px;
-  background: var(--color-code-block-bg, #1a202c);
+  background: var(--dfd-primitive-graphite-4, #121419);
   color: #68d391;
   border-radius: 6px;
   overflow-x: auto;
   font-size: 12.5px;
   line-height: 1.5;
+  font-family: var(--font-family-code, monospace);
 }
 
 .violation-card__extra-toggle {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-primary, #2563eb);
+  background: var(--color-surface-subtle, #f1f5f9);
+  border: 1px solid var(--color-border-subtle, #cbd5e0);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--color-action-primary, #2563eb);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  font-family: var(--font-family-body, sans-serif);
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.2s ease;
+}
+
+.violation-card__extra-toggle:hover {
+  background: var(--color-border-subtle, #e2e8f0);
 }
 
 .violation-card__extra-container {
-  margin-top: 10px;
+  margin-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle, #e2e8f0);
 }
 
-.violation-card__extra-selector {
+.violation-card__extra-item {
+  background: var(--color-surface-card, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.violation-card__extra-meta {
   font-size: 12px;
-  color: var(--color-text-muted, #718096);
-  margin-bottom: 2px;
+  color: var(--color-text-secondary, #718096);
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .violation-card__extra-pre {
   margin: 0;
   padding: 8px;
-  background: var(--color-code-block-bg, #1a202c);
+  background: var(--dfd-primitive-graphite-4, #121419);
   color: #f7fafc;
   border-radius: 4px;
   overflow-x: auto;
   font-size: 12.5px;
+  font-family: var(--font-family-code, monospace);
 }

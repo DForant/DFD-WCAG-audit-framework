@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAudit } from '../context/AuditContext.jsx';
+import { generatePdfBytes } from '../utils/generatePdf.js';
 import './ReportExportStep.css';
 
 export default function ReportExportStep({ onNavigateNext }) {
@@ -7,6 +8,7 @@ export default function ReportExportStep({ onNavigateNext }) {
   const [copied, setCopied] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [pdfSuccess, setPdfSuccess] = useState(false);
+  const [pdfError, setPdfError] = useState('');
 
   const resultsList = auditResults?.results || [];
   let totalCritical = 0;
@@ -72,20 +74,31 @@ export default function ReportExportStep({ onNavigateNext }) {
   const handleDownloadPdf = async () => {
     setExportingPdf(true);
     setPdfSuccess(false);
+    setPdfError('');
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      const blob = new Blob([markdownReport], { type: 'text/markdown;charset=utf-8' });
+      const pdfBytes = generatePdfBytes(
+        { scanTarget: targets?.[0], timestamp: new Date().toISOString(), summary: { critical: totalCritical, serious: totalSerious, moderate: totalModerate, minor: totalMinor, total: totalIssues } },
+        hybridEvaluations,
+        manualEvaluations
+      );
+
+      if (!pdfBytes || pdfBytes.length === 0) {
+        throw new Error('PDF generation produced empty byte stream.');
+      }
+
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'DFD_WCAG_Remediation_Report.md';
+      link.download = 'DFD_WCAG_Remediation_Report.pdf';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       setPdfSuccess(true);
     } catch (err) {
-      console.error('Failed to export report:', err);
+      console.error('Failed to export PDF report:', err);
+      setPdfError(err.message || 'Failed to generate PDF document.');
     } finally {
       setExportingPdf(false);
     }
@@ -100,19 +113,19 @@ export default function ReportExportStep({ onNavigateNext }) {
 
       <div className="report-export-summary-grid">
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#dc2626' }}>{totalCritical}</div>
+          <div className="report-export-summary-val-critical">{totalCritical}</div>
           <div className="report-export-summary-label">Critical</div>
         </div>
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#d97706' }}>{totalSerious}</div>
+          <div className="report-export-summary-val-serious">{totalSerious}</div>
           <div className="report-export-summary-label">Serious</div>
         </div>
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#ca8a04' }}>{totalModerate}</div>
+          <div className="report-export-summary-val-moderate">{totalModerate}</div>
           <div className="report-export-summary-label">Moderate</div>
         </div>
         <div className="card report-export-summary-card">
-          <div className="report-export-summary-val" style={{ color: '#2563eb' }}>{totalMinor}</div>
+          <div className="report-export-summary-val-minor">{totalMinor}</div>
           <div className="report-export-summary-label">Minor</div>
         </div>
         <div className="card report-export-summary-card">
@@ -140,8 +153,14 @@ export default function ReportExportStep({ onNavigateNext }) {
       </div>
 
       {pdfSuccess && (
-        <div role="status" aria-live="polite" className="card" style={{ marginBottom: '1.5rem', background: '#f0fdf4', borderColor: '#bbf7d0', color: '#166534' }}>
-          Branded audit report generated and downloaded successfully.
+        <div role="status" aria-live="polite" className="card report-export-status-banner">
+          Branded PDF report generated and downloaded successfully as application/pdf.
+        </div>
+      )}
+
+      {pdfError && (
+        <div role="alert" aria-live="polite" className="card report-export-error-banner">
+          <strong>PDF Export Error:</strong> {pdfError}
         </div>
       )}
 

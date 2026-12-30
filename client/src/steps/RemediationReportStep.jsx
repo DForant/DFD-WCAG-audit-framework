@@ -17,7 +17,7 @@ export default function RemediationReportStep({ onNavigateNext }) {
     ? '| NONE | -- | -- | automated | No accessibility violations detected. |\n'
     : allViolations.map(v => '| **' + (v.impact || 'moderate').toUpperCase() + '** | `' + (v.id || 'unknown') + '` | ' + (v.wcag || 'WCAG 2.1 AA') + ' | automated | ' + (v.description || 'N/A').replace(/\|/g, '\\|') + ' |').join('\n');
 
-  const markdownReport = `# WCAG / ADA Remediation Report\n\n**Target URL:** ` + (targets?.[0] || 'Unknown Target') + `  \n**Audit Timestamp:** ` + new Date().toISOString() + `  \n**Test Method:** automated  \n\n## 1. Executive Scorecard & Legal Risk Summary\nTotal Issues Detected: ` + allViolations.length + `\n\n## 2. Prioritized Issue Matrix\n| Severity | Rule ID | WCAG Ref | Test Method | Description |\n| :--- | :--- | :--- | :--- | :--- |\n` + matrixRows + '\n';
+  const markdownReport = '# WCAG / ADA Remediation Report\n\n**Target URL:** ' + (targets?.[0] || 'Unknown Target') + '  \n**Audit Timestamp:** ' + new Date().toISOString() + '  \n**Test Method:** automated  \n\n## 1. Executive Scorecard & Legal Risk Summary\nTotal Issues Detected: ' + allViolations.length + '\n\n## 2. Prioritized Issue Matrix\n| Severity | Rule ID | WCAG Ref | Test Method | Description |\n| :--- | :--- | :--- | :--- | :--- |\n' + matrixRows + '\n';
 
   const handleCopy = async () => {
     try {
@@ -58,7 +58,7 @@ export default function RemediationReportStep({ onNavigateNext }) {
             onClick={onNavigateNext}
             className="px-6 py-2.5 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 transition-colors shadow"
           >
-            Proceed to Dashboard &rarr;
+            Proceed to Dashboard →
           </button>
         </div>
       </div>
