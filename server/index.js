@@ -9,7 +9,7 @@ import bcrypt from 'bcrypt';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
-import crypto from 'crypto';
+import { pathToFileURL } from 'url';
 import { runScan } from '../scanner.js';
 import { normalizeAxeResults } from '../normalizer.js';
 
@@ -46,15 +46,15 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid username or password' });
   }
 
+  if (!ADMIN_PASSWORD_HASH) {
+    return res.status(503).json({ error: 'Authentication is not configured' });
+  }
+
   let isValid = false;
-  if (ADMIN_PASSWORD_HASH) {
-    try {
-      isValid = await bcrypt.compare(password, ADMIN_PASSWORD_HASH);
-    } catch (e) {
-      isValid = false;
-    }
-  } else {
-    isValid = (password === 'admin123');
+  try {
+    isValid = await bcrypt.compare(password, ADMIN_PASSWORD_HASH);
+  } catch {
+    isValid = false;
   }
 
   if (!isValid) {
@@ -136,7 +136,9 @@ app.post('/api/audit/scan', authenticateToken, async (req, res) => {
       if (cleanupTempFile) {
         try {
           fs.rmSync(cleanupTempFile, { recursive: true, force: true });
-        } catch (e) {}
+        } catch {
+          // Ignore temp cleanup errors
+        }
       }
     }
   }
@@ -146,5 +148,16 @@ app.post('/api/audit/scan', authenticateToken, async (req, res) => {
     results
   });
 });
+
+const PORT = Number(process.env.PORT) || 3000;
+const isDirectRun =
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isDirectRun) {
+  app.listen(PORT, () => {
+    console.log(`Server listening on port ${PORT}`);
+  });
+}
 
 export default app;
